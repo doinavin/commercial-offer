@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wine Commercial Offer - Interactive</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f9fa;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #8B0000;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #8B0000;
+            font-size: 2.5em;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2em;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .company-name {
+            font-size: 1.1em;
+            color: #8B0000;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        
+        .intro {
+            background: linear-gradient(135deg, #fff, #f8f9fa);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #8B0000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .intro h2 {
+            color: #8B0000;
+            margin-top: 0;
+        }
+        
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: right;
+        }
+        
+        .controls button {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 0 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .controls button.invoice-btn {
+            background: linear-gradient(135deg, #8B0000, #A52A2A);
+        }
+        
+        .controls button.invoice-btn:hover {
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.3);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #8B0000, #A52A2A);
+            color: white;
+            padding: 15px 8px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tr:hover:not(.grand-total) {
+            background-color: #e9ecef;
+            transition: background-color 0.3s;
+        }
+        
+        .wine-image {
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: block;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .wine-image:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        
+        .quantity-input {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .quantity-input:focus {
+            outline: none;
+            border-color: #8B0000;
+            box-shadow: 0 0 5px rgba(139, 0, 0, 0.3);
+        }
+        
+        .quantity-input:invalid {
+            border-color: #dc3545;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            padding-top: 50px;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 80%;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            animation-name: zoom;
+            animation-duration: 0.3s;
+        }
+        
+        @keyframes zoom {
+            from {transform: scale(0)}
+            to {transform: scale(1)}
+        }
+        
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        
+        .close:hover,
+        .close:focus {
+            color: #ff6b6b;
+            text-decoration: none;
+        }
+        
+        .modal-caption {
+            margin: auto;
+            display: block;
+            width: 80%;
+            max-width: 700px;
+            text-align: center;
+            color: #ccc;
+            padding: 10px 0;
+            height: 50px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .wine-name {
+            font-weight: bold;
+            color: #8B0000;
+        }
+        
+        .price {
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        .value {
+            font-weight: bold;
+            color: #dc3545;
+        }
+        
+        .grand-total {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .grand-total td {
+            border: none;
+            padding: 15px 8px;
+        }
+        
+        .highlights {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 30px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .highlights h3 {
+            color: #8B0000;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .highlights ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .highlights li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .highlights li:before {
+            content: "✓";
+            color: #28a745;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+        
+        .contact {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .contact h3 {
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .alert.success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .alert.info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        
+        @media print {
+            body { font-size: 12px; background: white; }
+            .header h1 { font-size: 2em; }
+            th, td { padding: 8px 5px; }
+            .controls, .highlights { display: none; }
+        }
+        
+        @media (max-width: 768px) {
+            .quantity-input { width: 60px; }
+            th, td { padding: 8px 4px; font-size: 0.9em; }
+            .wine-image { width: 40px; height: 50px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Premium Wine Selection</h1>
+        <div class="subtitle">Interactive Commercial Offer - EXW Pricing</div>
+        <div class="company-name">Doina Vin L.L.C.</div>
+        <div style="margin-top: 10px; font-size: 1em;">Date: September 23, 2025</div>
+    </div>
+
+    <div class="intro">
+        <h2>Exclusive Wine Portfolio</h2>
+        <p><strong>Doina Vin L.L.C.</strong> is pleased to present our carefully curated selection of premium wines, featuring exceptional quality at competitive EXW prices. Our portfolio includes award-winning red and white wines from Moldova, combining unique indigenous varieties with internationally recognized grape types.</p>
+        <p><strong>All prices are EXW (Ex Works) in USD. Adjust quantities below to create your custom order.</strong></p>
+    </div>
+
+    <div id="alertContainer"></div>
+
+    <table id="wineTable">
+        <thead>
+            <tr>
+                <th style="width: 5%;">No.</th>
+                <th style="width: 35%;">Wine / Label Name</th>
+                <th style="width: 10%;">Bottle Type</th>
+                <th style="width: 8%;">Volume (L)</th>
+                <th style="width: 10%;">Available Stock</th>
+                <th style="width: 10%;">Selected Qty</th>
+                <th style="width: 8%;">EXW Price</th>
+                <th style="width: 10%;">Line Total</th>
+                <th style="width: 4%;">Image</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr data-wine="1" data-price="1.89" data-stock="3513">
+                <td>1</td>
+                <td class="wine-name">6N – Merlot Red Dry</td>
+                <td>VIP-vint</td>
+                <td>0.75</td>
+                <td>3,513</td>
+                <td><input type="number" class="quantity-input" value="3513" min="0" max="3513" onchange="updateTotal()"></td>
+                <td class="price">1.89 USD</td>
+                <td class="value">6,639.57 USD</td>
+                <td><img src="https://i.postimg.cc/pVw9ZrHp/6n-02-Merlot-Red-Love-Wine.png" alt="6N Merlot" class="wine-image" onclick="openModal(this)"></td>
+            </tr>
+            <tr data-wine="2" data-price="1.93" data-stock="2977">
+                <td>2</td>
+                <td class="wine-name">Vinum Aurum Poland – Chardonnay White Dry</td>
+                <td>Storica</td>
+                <td>0.75</td>
+                <td>2,977</td>
+                <td><input type="number" class="quantity-input" value="2977" min="0" max="2977" onchange="updateTotal()"></td>
+                <td class="price">1.93 USD</td>
+                <td class="value">5,745.61 USD</td>
+                <td><img src="https://i.postimg.cc/3xDnqdyV/15-1-14282-bottle-Vinum-Aurum-Chardonnay-White.png" alt="Vinum Aurum Chardonnay" class="wine-image" onclick="openModal(this)"></td>
+            </tr>
+            <tr data-wine="3" data-price="3.50" data-stock="9932">
+                <td>3</td>
+                <td class="wine-name">Perla Neagră – Perla Neagră Red Dry, Blend 2014</td>
+                <td>China</td>
+                <td>0.75</td>
+                <td>9,932</td>
+                <td><input type="number" class="quantity-input" value="9932" min="0" max="9932" onchange="updateTotal()"></td>
+                <td class="price">3.50 USD</td>
+                <td class="value">34,762.00 USD</td>
+                <td><img src="https://i.postimg.cc/Wby5SM40/14-2-14282-bottle-Perla-Neagr-dry-red-blend.png" alt="Perla Neagră" class="wine-image" onclick="openModal(this)"></td>
+            </tr>
+            <tr data-wine="4" data-price="1.98" data-stock="3735">
+                <td>4</td>
+                <td class="wine-name">Artitude – Chardonnay White Dry IGP 2017</td>
+                <td>Storica</td>
+                <td>0.75</td>
+                <td>3,735</td>
+                <td><input type="number" class="quantity-input" value="3735" min="0" max="3735" onchange="updateTotal()"></td>
+                <td class="price">1.98 USD</td>
+                <td class="value">7,389.30 USD</td>
+                <td><img src="https://i.postimg.cc/cLX4V4V7/3-4-14282-bottle-Chardonnay-dry-white-IGP-2017.png" alt="Artitude Chardonnay 2017" class="wine-image" onclick="openModal(this)"></td>
+            </tr>
+            <tr data-wine="5" data-price="1.98" data-stock="5772">
+                <td>5</td>
+                <td class="wine-name">Artitude – Chardonnay White Dry IGP 2021</td>
+                <td>Storica</td>
+                <td>0.75</td>
+                <td>5,772</td>
+                <td><input type="number" class="quantity-input" value="5772" min="0" max="5772" onchange="updateTotal()"></td>
+                <td class="price">1.98 USD</td>
+                <td class="value">11,430.56 USD</td>
+                <td><img src="https://i.postimg.cc/N0nGjCG5/3-5-14305-wine-bottle-Chardonnay-dry-white-IGP-2021.png" alt="Artitude Chardonnay 2021" class="wine-image" onclick="openModal(this)"></td>
+            </tr>
+            <tr data-wine="6" data-price="1.98" data-stock="16106">
+                <td>6</td>
+                <td class="wine-name">Artitude – Chardonnay/Muscat/Sauvignon/Riesling White Dry IGP 2017</td>
+                <td>Storica</td>
+                <td>0.75</td>
+                <td>16,106</td>
+                <td><input type="number" class="quantity-input" value="16106" min="0" max="16106" onchange="updateTotal()"></td>
+                <td class="price">1.98 USD</td>
+                <td class="value">31,872.00 USD</td>
+                <td><img src="https://i.postimg.cc/kG3nxVbC/3-7-14305-wine-bottle-Chardonnay-Muscat-Sauvignon-Riesling-IGP-2017.png" alt="Artitude Blend 2017" class="wine-image" onclick="openModal(this)"></td>
+            </tr>
+            <tr data-wine="7" data-price="1.98" data-stock="10491">
+                <td>7</td>
+                <td class="wine-name">Artitude – Muscat White Dry IGP 2021</td>
+                <td>Storica</td>
+                <td>0.75</td>
+                <td>10,491</td>
+                <td><input type="number" class="quantity-input" value="10491" min="0" max="10491" onchange="updateTotal()"></td>
+                <td class="price">1.98 USD</td>
+                <td class="value">20,750.18 USD</td>
+                <td><img src="https://i.postimg.cc/YCqtfBhv/3-11-14305-wine-bottle-Muscat-dry-white-IGP-2021.png" alt="Artitude Muscat 2021" class="wine-image" onclick="openModal(this)"></td>
+            </tr>
+            <tr data-wine="8" data-price="1.98" data-stock="3681">
+                <td>8</td>
+                <td class="wine-name">Artitude – Sauvignon White Dry IGP 2021</td>
+                <td>Storica</td>
+                <td>0.75</td>
+                <td>3,681</td>
+                <td><input type="number" class="quantity-input" value="3681" min="0" max="3681" onchange="updateTotal()"></td>
+                <td class="price">1.98 USD</td>
+                <td class="value">7,287.38 USD</td>
+                <td><img src="https://i.postimg.cc/pLGRscFq/3-12-14305-wine-bottle-Sauvignon-dry-white-IGP-2021.png" alt="Artitude Sauvignon 2021" class="wine-image" onclick="openModal(this)"></td>
+            </tr>
+            <tr data-wine="9" data-price="1.98" data-stock="19298">
+                <td>9</td>
+                <td class="wine-name">Artitude – Viorica White Dry IGP 2023</td>
+                <td>Storica</td>
+                <td>0.75</td>
+                <td>19,298</td>
+                <td><input type="number" class="quantity-input" value="19298" min="0" max="19298" onchange="updateTotal()"></td>
+                <td class="price">1.98 USD</td>
+                <td class="value">38,181.24 USD</td>
+                <td><img src="https://i.postimg.cc/HLFHgJ3M/3-13-14305-wine-bottle-Viorica-dry-white-IGP-2023.png" alt="Artitude Viorica 2023" class="wine-image" onclick="openModal(this)"></td>
+            </tr>
+            <tr class="grand-total">
+                <td colspan="5"><strong>GRAND TOTAL</strong></td>
+                <td id="totalQuantity"><strong>75,505</strong></td>
+                <td></td>
+                <td id="totalValue"><strong>163,057.84 USD</strong></td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="controls">
+        <button onclick="resetQuantities()">Reset Quantities</button>
+        <button onclick="clearSelection()">Clear All</button>
+        <button onclick="generateInvoice()" class="invoice-btn">Generate Offer/Invoice</button>
+    </div>
+
+    <div class="highlights">
+        <h3>Key Highlights</h3>
+        <ul>
+            <li><strong>Premium Selection:</strong> 9 carefully curated wine varieties featuring Merlot, Chardonnay, Muscat, Sauvignon, and indigenous Viorica wines</li>
+            <li><strong>Award-Winning Quality:</strong> Internationally recognized wines with proven market appeal</li>
+            <li><strong>Interactive Ordering:</strong> Adjust quantities above to create your custom order</li>
+            <li><strong>Competitive EXW Pricing:</strong> Excellent margin potential for distributors and retailers</li>
+            <li><strong>IGP Certification:</strong> Protected Geographical Indication ensures authenticity and quality</li>
+            <li><strong>Diverse Vintages:</strong> Multiple years available (2014-2023) for flexible inventory management</li>
+            <li><strong>Professional Packaging:</strong> Various bottle types including Premium, Storica, VIP-vint, and China formats</li>
+            <li><strong>Exclusive Brands:</strong> 6N, Vinum Aurum, Perla Neagră, and Artitude collections</li>
+        </ul>
+    </div>
+
+    <div class="contact">
+        <h3>Contact Information</h3>
+        <p><strong>Maxim Cataranciuc</strong><br>
+        Doina Vin L.L.C.<br>
+        Phone: +373 69 400 200<br>
+        Email: contact@doinavin.md</p>
+        
+        <p style="margin-top: 20px;">
+            <strong>Next Steps:</strong> Adjust quantities above and click "Generate Offer/Invoice" to create your custom order. 
+            We will promptly provide confirmation and arrange delivery coordination.
+        </p>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="modal">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modalImage">
+        <div id="caption" class="modal-caption"></div>
+    </div>
+
+    <script>
+        // Update totals when quantities change
+        function updateTotal() {
+            let totalQuantity = 0;
+            let totalValue = 0;
+            
+            const rows = document.querySelectorAll('#wineTable tbody tr:not(.grand-total)');
+            
+            rows.forEach(row => {
+                const quantityInput = row.querySelector('.quantity-input');
+                const price = parseFloat(row.dataset.price);
+                const quantity = parseInt(quantityInput.value) || 0;
+                const lineTotal = quantity * price;
+                
+                // Update line total
+                row.querySelector('.value').textContent = lineTotal.toFixed(2) + ' USD';
+                
+                // Add to grand totals
+                totalQuantity += quantity;
+                totalValue += lineTotal;
+                
+                // Validate against stock
+                const stock = parseInt(row.dataset.stock);
+                if (quantity > stock) {
+                    quantityInput.style.borderColor = '#dc3545';
+                    showAlert('Warning: Quantity for ' + row.querySelector('.wine-name').textContent + ' exceeds available stock (' + stock.toLocaleString() + ')', 'warning');
+                } else {
+                    quantityInput.style.borderColor = '#ddd';
+                }
+            });
+            
+            // Update grand totals
+            document.getElementById('totalQuantity').innerHTML = '<strong>' + totalQuantity.toLocaleString() + '</strong>';
+            document.getElementById('totalValue').innerHTML = '<strong>' + totalValue.toFixed(2) + ' USD</strong>';
+        }
+        
+        // Reset quantities to original values
+        function resetQuantities() {
+            const originalQuantities = [3513, 2977, 9932, 3735, 5772, 16106, 10491, 3681, 19298];
+            const inputs = document.querySelectorAll('.quantity-input');
+            
+            inputs.forEach((input, index) => {
+                input.value = originalQuantities[index] || 0;
+            });
+            
+            updateTotal();
+            showAlert('Quantities reset to original stock levels', 'success');
+        }
+        
+        // Clear all selections
+        function clearSelection() {
+            const inputs = document.querySelectorAll('.quantity-input');
+            inputs.forEach(input => input.value = 0);
+            updateTotal();
+            showAlert('All quantities cleared', 'info');
+        }
+        
+        // Generate invoice/offer
+        function generateInvoice() {
+            const totalQuantity = parseInt(document.getElementById('totalQuantity').textContent.replace(/[^\d]/g, ''));
+            
+            if (totalQuantity === 0) {
+                showAlert('Please select at least one wine before generating an offer', 'warning');
+                return;
+            }
+            
+            // Collect selected items
+            const selectedItems = [];
+            const rows = document.querySelectorAll('#wineTable tbody tr:not(.grand-total)');
+            
+            rows.forEach((row, index) => {
+                const quantity = parseInt(row.querySelector('.quantity-input').value) || 0;
+                if (quantity > 0) {
+                    selectedItems.push({
+                        name: row.querySelector('.wine-name').textContent,
+                        quantity: quantity,
+                        price: parseFloat(row.dataset.price),
+                        total: quantity * parseFloat(row.dataset.price)
+                    });
+                }
+            });
+            
+            const totalValue = parseFloat(document.getElementById('totalValue').textContent.replace(/[^\d.]/g, ''));
+            
+            // Create offer summary
+            let offerText = `WINE OFFER SUMMARY\\n\\nDoina Vin L.L.C.\\nDate: ${new Date().toLocaleDateString()}\\n\\n`;
+            offerText += `Selected Items:\\n`;
+            offerText += `${'='.repeat(60)}\\n`;
+            
+            selectedItems.forEach((item, index) => {
+                offerText += `${index + 1}. ${item.name}\\n`;
+                offerText += `   Quantity: ${item.quantity.toLocaleString()} bottles\\n`;
+                offerText += `   Unit Price: $${item.price.toFixed(2)} USD\\n`;
+                offerText += `   Line Total: $${item.total.toFixed(2)} USD\\n\\n`;
+            });
+            
+            offerText += `${'='.repeat(60)}\\n`;
+            offerText += `TOTAL QUANTITY: ${totalQuantity.toLocaleString()} bottles\\n`;
+            offerText += `TOTAL VALUE: $${totalValue.toFixed(2)} USD (EXW)\\n\\n`;
+            offerText += `Contact: Maxim Cataranciuc\\n`;
+            offerText += `Phone: +373 69 400 200\\n`;
+            offerText += `Email: contact@doinavin.md`;
+            
+            // Show offer in alert or copy to clipboard
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(offerText.replace(/\\n/g, '\n')).then(() => {
+                    showAlert(`Offer generated successfully! Summary copied to clipboard.\\n\\nTotal: ${totalQuantity.toLocaleString()} bottles - $${totalValue.toFixed(2)} USD`, 'success');
+                });
+            } else {
+                alert(offerText.replace(/\\n/g, '\n'));
+            }
+        }
+        
+        // Show alert messages
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Modal functions
+        function openModal(img) {
+            const modal = document.getElementById("imageModal");
+            const modalImg = document.getElementById("modalImage");
+            const captionText = document.getElementById("caption");
+            
+            modal.style.display = "block";
+            modalImg.src = img.src;
+            captionText.innerHTML = img.alt;
+        }
+        
+        function closeModal() {
+            document.getElementById("imageModal").style.display = "none";
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById("imageModal");
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+        
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+        
+        // Initialize with max quantities
+        window.addEventListener('load', function() {
+            updateTotal();
+        });
+    </script>
+</body>
+</html>
